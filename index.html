@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quiz de Matemática</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+/* Ficha de avaliação em papel quadriculado, com margem a vermelho. Tinta azul-escura, caneta azul para escolher,
+   caneta vermelha só na nota. Lexend + KaTeX. Uma coluna, pensada primeiro para telemóvel. */
+:root{color-scheme:light;--fundo:#eef3fb;--grelha:#dbe5f4;--papel:#fff;--tinta:#1b2a4a;--suave:#5b6b88;--linha:#cfd9ea;--caneta:#2456d6;--caneta-claro:#e8effd;--vermelho:#d23c3c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:linear-gradient(var(--grelha) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--grelha) 1px,transparent 1px) 0 0/22px 22px,var(--fundo);color:var(--tinta);font:17px/1.55 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:clamp(10px,3vw,40px) 10px 48px;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.folha{max-width:720px;margin:0 auto;background:var(--papel);border-radius:6px;box-shadow:0 1px 0 #c3d0e6,0 14px 34px -14px rgba(27,42,74,.3);position:relative;padding:26px clamp(16px,5vw,48px) 30px clamp(34px,8vw,72px)}
+.folha::before{content:"";position:absolute;top:0;bottom:0;left:clamp(20px,5.2vw,50px);width:2px;background:var(--vermelho);opacity:.5}
+h1,h2{line-height:1.1;text-wrap:balance;margin:0}
+.btn{min-height:50px;padding:0 20px;border:1.5px solid var(--linha);border-radius:10px;background:#fff;color:var(--tinta);font:600 16px Lexend,system-ui,sans-serif;cursor:pointer}
+.btn.principal{background:var(--caneta);border-color:var(--caneta);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.discreto{border:0;background:none;color:var(--suave);font-weight:500;text-decoration:underline;min-height:44px;padding:0 6px}
+button:focus-visible,input:focus-visible{outline:3px solid #9db8f6;outline-offset:2px}
+.erro{color:#a8231b;background:#fef3f2;border:1px solid #f6c9c4;padding:10px 12px;border-radius:10px;font-size:15px;margin:14px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="folha">
+  <style>
+  .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:22px}
+  .cab h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+  .cab .sub{color:var(--suave);margin:8px 0 0;font-size:15px}
+  .relogio{flex:none;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;border:1.5px solid var(--linha);border-radius:999px;padding:5px 12px;white-space:nowrap}
+  .relogio.pouco{border-color:var(--vermelho);color:var(--vermelho)}
+  .compacto .cab{margin-bottom:16px;align-items:center}
+  .compacto .cab h1{font-size:22px}
+  .compacto .cab .sub{display:none}
+  </style>
+  <header class="cab">
+    <div><h1>Quiz de Matemática</h1><p class="sub">Casos notáveis · Equações do 2.º grau · Sistemas de equações · Inequações do 1.º grau</p></div>
+    <span class="relogio" id="relogio" role="timer" aria-live="off" hidden></span>
+  </header>
+
+  <style>
+  .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+  .campos label{display:grid;gap:6px;font-weight:600;font-size:15px}
+  .campos input{font:400 17px Lexend,system-ui,sans-serif;min-height:50px;padding:10px 12px;border:1.5px solid var(--linha);border-radius:10px;color:var(--tinta);background:#fff;width:100%}
+  .campos input:focus{border-color:var(--caneta)}
+  #btn-comecar{width:100%;margin-top:18px}
+  .regras{margin:24px 0 0;padding:16px 18px 16px 34px;border-top:1px solid var(--linha);color:var(--suave);font-size:15px}
+  .regras li{margin:4px 0}
+  .regras b{color:var(--tinta)}
+  </style>
+  <section id="ecra-inicio">
+    <form id="f-nome" novalidate>
+      <div class="campos">
+        <label for="primeiro">Primeiro nome<input id="primeiro" autocomplete="given-name" maxlength="30" autocapitalize="words" spellcheck="false"></label>
+        <label for="ultimo">Último nome<input id="ultimo" autocomplete="family-name" maxlength="30" autocapitalize="words" spellcheck="false"></label>
+      </div>
+      <p class="erro" id="erro-inicio" role="alert" hidden></p>
+      <button class="btn principal" type="submit" id="btn-comecar">Começar o quiz</button>
+    </form>
+    <ul class="regras">
+      <li><b>10 questões</b> de escolha múltipla e <b>30 minutos</b> para responder.</li>
+      <li>Depois de confirmares uma resposta, <b>não podes voltar atrás</b>.</li>
+      <li>No fim <b>não vês a nota</b>: recebes um <b>código de 8 números</b> que tens de dar à tua professora. É ela que te diz a nota.</li>
+      <li>Só podes fazer o quiz <b>uma vez</b>.</li>
+    </ul>
+  </section>
+
+  <style>
+  .topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .contador{font-weight:600;color:var(--suave);font-size:15px}
+  .tema{font-size:13px;color:var(--suave);border:1px solid var(--linha);border-radius:999px;padding:3px 10px}
+  .progresso{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:0 0 18px}
+  .progresso i{height:6px;border-radius:3px;background:var(--linha)}
+  .progresso i.feita{background:var(--tinta)}
+  .progresso i.agora{background:var(--caneta)}
+  .enunciado{font-size:18px}
+  .enunciado p{margin:0 0 10px}
+  .mat-bloco{margin:14px 0 16px;text-align:center;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+  .katex{font-size:1.1em}
+  .opcoes{display:grid;gap:10px;margin-top:18px}
+  .opcao{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:12px 14px;text-align:left;border:1.5px solid var(--linha);border-radius:12px;background:#fff;color:inherit;font:400 17px/1.45 Lexend,system-ui,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
+  .opcao:hover{border-color:#9db8f6}
+  .opcao .letra{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--linha);display:grid;place-items:center;font-weight:600;font-size:15px;color:var(--suave)}
+  .opcao .conteudo{overflow-x:auto;overflow-y:hidden}
+  .opcao[aria-checked="true"]{border-color:var(--caneta);background:var(--caneta-claro)}
+  .opcao[aria-checked="true"] .letra{background:var(--caneta);border-color:var(--caneta);color:#fff}
+  #btn-seguir{width:100%;margin-top:22px}
+  .aviso-volta{font-size:13.5px;color:var(--suave);text-align:center;margin:10px 0 0}
+  </style>
+  <section id="ecra-quiz" hidden>
+    <div class="topo"><span class="contador" id="contador" tabindex="-1"></span><span class="tema" id="tema"></span></div>
+    <div class="progresso" id="progresso" aria-hidden="true"></div>
+    <div class="enunciado" id="enunciado"></div>
+    <div class="opcoes" id="opcoes" role="radiogroup" aria-labelledby="enunciado"></div>
+    <button class="btn principal" type="button" id="btn-seguir" disabled>Confirmar e seguir</button>
+    <p class="aviso-volta">Depois de confirmares, não podes voltar a esta questão.</p>
+  </section>
+
+  <style>
+  #ecra-fim{text-align:center;padding:4px 0 6px}
+  .obrigado{font-size:19px;font-weight:600;margin:0}
+  .tempo-acabou{color:var(--vermelho);font-weight:600;font-size:15px;margin:6px 0 0}
+  .entregue{width:64px;height:64px;margin:14px auto 0;display:block}
+  .entregue path{fill:none;stroke:var(--vermelho);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:120;stroke-dashoffset:120;animation:traco .8s .15s ease-out forwards}
+  @keyframes traco{to{stroke-dashoffset:0}}
+  .bilhete{margin:16px auto 0;max-width:420px;border:2px dashed var(--tinta);border-radius:14px;padding:16px 16px 18px}
+  .bilhete .rot{font-size:14px;font-weight:600;color:var(--suave);margin:0 0 10px}
+  .digitos{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 16px}
+  .digitos .grupo{display:flex;gap:4px}
+  .digitos .grupo span{width:clamp(30px,8vw,46px);height:clamp(42px,11vw,60px);display:grid;place-items:center;border-radius:8px;background:var(--tinta);color:#fff;font-size:clamp(24px,6.4vw,34px);font-weight:700;font-variant-numeric:tabular-nums}
+  .bilhete .quem{font-size:15px;margin:12px 0 0}
+  .instr{max-width:44ch;margin:16px auto 0;font-size:16px}
+  .instr b{color:var(--vermelho)}
+  .foto{color:var(--suave);font-size:14px;margin:8px auto 0;max-width:44ch}
+  #btn-novo{margin-top:22px}
+  </style>
+  <section id="ecra-fim" hidden>
+    <p class="obrigado" id="fim-nome"></p>
+    <p class="tempo-acabou" id="fim-tempo" hidden>O tempo acabou. As respostas que deste foram contadas.</p>
+    <svg class="entregue" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 34l12 12 24-28"/></svg>
+    <div class="bilhete">
+      <p class="rot">O teu código</p>
+      <div class="digitos" id="digitos" aria-label=""></div>
+      <p class="quem" id="fim-quem"></p>
+    </div>
+    <p class="instr"><b>Dá este código e o teu nome à tua professora.</b> É com ele que ela vê a tua nota. Sem o código, a nota não fica registada.</p>
+    <p class="foto">Se puderes, tira uma fotografia a este ecrã para não te esqueceres.</p>
+    <button class="btn discreto" type="button" id="btn-novo">Outro aluno vai usar este dispositivo</button>
+  </section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(27,42,74,.45);display:grid;place-items:center;padding:16px;z-index:10}
+.modal .caixa{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal h2{font-size:22px}
+.modal p{color:var(--suave)}
+.modal .botoes{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.modal .botoes .btn{flex:1 1 auto}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-tit" hidden>
+  <div class="caixa">
+    <h2 id="modal-tit"></h2>
+    <p id="modal-txt"></p>
+    <div class="botoes"><button class="btn" type="button" id="modal-nao">Cancelar</button><button class="btn principal" type="button" id="modal-sim">Continuar</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+/* Código de 8 números.
+   Guarda: qual dos 64 quizzes possíveis o aluno recebeu (o quiz depende também do nome), quantas questões respondeu
+   e quais acertou, mais uma verificação ligada ao nome, para que um código não sirva a outro aluno. */
+var QM = (function () {
+  'use strict';
+  var NN = 64, E = 2047, CC = 763, R = NN * E * CC;           // R = 99 959 104 < 10^8
+  var S = '', A = 0n, AINV = 0n, B = 0n, RB = BigInt(R), pronto = false;
+  // As chaves chegam em tempo de execução: no aluno vêm na página; na professora só depois do PIN
+  function configurar(p) { S = String(p.s); A = BigInt(p.a); AINV = BigInt(p.ai); B = BigInt(p.b); pronto = true; }
+  var VERSAO = 'Q1';                                           // muda só se o gerador de questões mudar
+
+  function chaveNome(p, u) {
+    return (String(p || '') + ' ' + String(u || '')).normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+  }
+  function h32(s) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  // O mesmo nome + o mesmo número de quiz dão sempre exatamente o mesmo quiz (no aluno e na professora)
+  function quiz(p, u, nonce) {
+    if (!pronto) throw new Error('Chaves em falta');
+    QZ.usarAleatorio(mulberry32(h32(VERSAO + '|' + S + '|' + chaveNome(p, u) + '|' + nonce)));
+    try { return QZ.paraGuardar(QZ.gerarQuiz()); } finally { QZ.usarAleatorio(null); }
+  }
+  function novoNonce() {
+    var x = new Uint32Array(1);
+    (window.crypto || window.msCrypto).getRandomValues(x);
+    return x[0] % NN;
+  }
+  function verif(k, nonce, estado) { return h32(S + '|' + k + '|' + nonce + '|' + estado) % CC; }
+
+  // acertos: lista com true/false para cada questão respondida (as que ficaram por responder não entram)
+  function codigo(p, u, nonce, acertos) {
+    if (!pronto) throw new Error('Chaves em falta');
+    var k = acertos.length, padrao = 0;
+    for (var i = 0; i < k; i++) if (acertos[i]) padrao += Math.pow(2, i);
+    var estado = Math.pow(2, k) - 1 + padrao;
+    var raw = nonce + NN * (estado + E * verif(chaveNome(p, u), nonce, estado));
+    var c = String((A * BigInt(raw) + B) % RB);
+    while (c.length < 8) c = '0' + c;
+    return c;
+  }
+  // devolve { nonce, respondidas, acertos:[...], certas } ou null se o código não for deste aluno
+  function ler(p, u, cod) {
+    cod = String(cod || '').replace(/\D/g, '');
+    if (!pronto || cod.length !== 8) return null;
+    var x = BigInt(cod);
+    if (x >= RB) return null;
+    var raw = Number((AINV * (((x - B) % RB) + RB)) % RB);
+    var nonce = raw % NN, resto = (raw - nonce) / NN, estado = resto % E, chk = (resto - estado) / E;
+    if (chk >= CC || verif(chaveNome(p, u), nonce, estado) !== chk) return null;
+    var k = Math.floor(Math.log2(estado + 1) + 1e-9), padrao = estado - (Math.pow(2, k) - 1), acertos = [];
+    if (k > 10) return null;
+    for (var i = 0; i < k; i++) acertos.push(Math.floor(padrao / Math.pow(2, i)) % 2 === 1);
+    return { nonce: nonce, respondidas: k, acertos: acertos, certas: acertos.filter(Boolean).length };
+  }
+  function formatar(cod) { return String(cod).replace(/\D/g, '').replace(/^(\d{4})(\d{4})$/, '$1 $2'); }
+  function nomeBonito(s) {
+    s = String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+    if (s.length < 2 || s.length > 30 || !/^[A-Za-zÀ-ÖØ-öø-ÿ]+(?:[ '’-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$/.test(s)) return '';
+    return s.toLowerCase().replace(/(^|[ '’-])([a-zà-öø-ÿ])/g, function (m, a, b) { return a + b.toUpperCase(); });
+  }
+  return { configurar: configurar, chaveNome: chaveNome, quiz: quiz, novoNonce: novoNonce, codigo: codigo, ler: ler, formatar: formatar, nomeBonito: nomeBonito, NN: NN };
+})();
+
+QM.configurar(JSON.parse([33, 67, 27, 77, 76, 95, 209, 190, 219, 160, 248, 150, 158, 249, 196, 151, 172, 149, 129, 144, 173, 223, 145, 175, 103, 90, 88, 96, 88, 20, 14, 31, 24, 32, 106, 117, 99, 104, 80, 88, 74, 65, 181, 176, 162, 183, 253, 202, 136, 139, 139, 136, 246, 248, 231, 227, 211, 222, 220, 213, 156, 39, 54, 34, 40, 25, 27, 24, 5, 9, 117, 54].map(function (c, i) { return String.fromCharCode(c ^ ((0x5a + i * 7) & 0xff)); }).join('')));
+</script>
+<script>
+/**
+ * Gerador.gs — Quiz de Matemática
+ *
+ * Cada chamada a QZ.gerarQuiz() cria um teste novo de 10 questões de escolha
+ * múltipla. O plano é igual para todos os alunos, para que a dificuldade final
+ * seja a mesma; muda o tipo de questão e os números.
+ *
+ *   1  Casos notáveis ............ Fácil      6  Equações do 2.º grau ..... Difícil
+ *   2  Casos notáveis ............ Médio      7  Sistemas de equações ..... Fácil
+ *   3  Casos notáveis ............ Difícil    8  Sistemas de equações ..... Médio
+ *   4  Equações do 2.º grau ...... Fácil      9  Inequações do 1.º grau ... Médio
+ *   5  Equações do 2.º grau ...... Médio     10  Inequações do 1.º grau ... Difícil
+ *
+ * As opções erradas vêm de erros típicos (esquecer o dobro do produto, não
+ * inverter o sinal da desigualdade, etc.). Não é preciso alterar este ficheiro.
+ */
+var QZ = (function () {
+  'use strict';
+
+  /* ---------- aleatoriedade ---------- */
+  var rnd = Math.random;
+  function usarAleatorio(f) { rnd = f || Math.random; }
+  function ri(a, b) { return a + Math.floor(rnd() * (b - a + 1)); }
+  function riNZ(a, b) { var v; do { v = ri(a, b); } while (v === 0); return v; }
+  function pick(l) { return l[Math.floor(rnd() * l.length)]; }
+  function sn() { return rnd() < 0.5 ? -1 : 1; }
+  function baralhar(l) {
+    var a = l.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function mdc(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a; }
+  function mmc(a, b) { return Math.abs(a * b) / mdc(a, b); }
+
+  /* ---------- números e frações ---------- */
+  var MENOS = '−';
+  function nTxt(n) { return n < 0 ? MENOS + (-n) : String(n); }
+  function fr(n, d) {
+    if (d === undefined) d = 1;
+    if (d < 0) { n = -n; d = -d; }
+    var g = mdc(n, d) || 1;
+    return { n: n / g + 0, d: d / g };
+  }
+  function frIg(a, b) { return a.n === b.n && a.d === b.d; }
+  function frCmp(a, b) { return a.n * b.d - b.n * a.d; }
+  function frTex(f) { return f.d === 1 ? String(f.n) : (f.n < 0 ? '-' : '') + '\\frac{' + Math.abs(f.n) + '}{' + f.d + '}'; }
+  function frTxt(f) { return f.d === 1 ? nTxt(f.n) : nTxt(f.n) + '/' + f.d; }
+
+  /* ---------- expressões: cada uma tem versão TeX e versão em texto simples ---------- */
+  function TX(tex, txt) { return { tex: tex, txt: txt === undefined ? tex : txt }; }
+  function M(e) { return { m: e.tex, t: e.txt }; }   // matemática na linha
+  function D(e) { return { d: e.tex, t: e.txt }; }   // matemática em destaque
+  function num(n) { return TX(String(n), nTxt(n)); }
+
+  // termos: [coeficiente inteiro, parte literal TeX, parte literal texto]
+  function expr(termos) {
+    var tex = '', txt = '', primeiro = true;
+    termos.forEach(function (t) {
+      var c = t[0], lt = t[1] || '', lx = t[2] || '';
+      if (!c) return;
+      var a = Math.abs(c), cf = (a === 1 && lt) ? '' : String(a);
+      if (primeiro) {
+        tex += (c < 0 ? '-' : '') + cf + lt;
+        txt += (c < 0 ? MENOS : '') + cf + lx;
+        primeiro = false;
+      } else {
+        tex += (c < 0 ? ' - ' : ' + ') + cf + lt;
+        txt += (c < 0 ? ' ' + MENOS + ' ' : ' + ') + cf + lx;
+      }
+    });
+    return primeiro ? TX('0') : TX(tex, txt);
+  }
+  function pol(c2, c1, c0, v) { v = v || 'x'; return expr([[c2, v + '^2', v + '²'], [c1, v, v], [c0, '', '']]); }
+  function bin(p, q, v) { v = v || 'x'; return expr([[p, v, v], [q, '', '']]); }
+  function parent(e) { return TX('(' + e.tex + ')', '(' + e.txt + ')'); }
+  function quad(e) { return TX('(' + e.tex + ')^2', '(' + e.txt + ')²'); }
+  function cat() {
+    var tex = '', txt = '';
+    for (var i = 0; i < arguments.length; i++) {
+      var a = arguments[i];
+      if (typeof a === 'string') { tex += a; txt += a.replace(/-/g, MENOS); } else { tex += a.tex; txt += a.txt; }
+    }
+    return TX(tex, txt);
+  }
+  // fração cujo numerador é uma expressão
+  function fracE(e, m) {
+    var simples = !/[ ]/.test(e.txt);
+    return TX('\\frac{' + e.tex + '}{' + m + '}', (simples ? e.txt : '(' + e.txt + ')') + '/' + m);
+  }
+
+  var REL = { '<': ['<', '<'], '<=': ['\\leq', '≤'], '>': ['>', '>'], '>=': ['\\geq', '≥'], '=': ['=', '='] };
+  var INV = { '<': '>', '<=': '>=', '>': '<', '>=': '<=' };     // inverter o sentido
+  var TROCA = { '<': '<=', '<=': '<', '>': '>=', '>=': '>' };   // trocar estrita/não estrita
+  function rel(a, r, b) { return TX(a.tex + ' ' + REL[r][0] + ' ' + b.tex, a.txt + ' ' + REL[r][1] + ' ' + b.txt); }
+  function cmp(l, r, d) {
+    var x = l - d; if (Math.abs(x) < 1e-9) x = 0;
+    return r === '<' ? x < 0 : r === '<=' ? x <= 0 : r === '>' ? x > 0 : r === '>=' ? x >= 0 : x === 0;
+  }
+  function sist(e1, e2) {
+    return TX('\\begin{cases} ' + e1.tex + ' \\\\ ' + e2.tex + ' \\end{cases}', '{ ' + e1.txt + ' ; ' + e2.txt + ' }');
+  }
+  function eqLin(a, b, c) { return rel(expr([[a, 'x', 'x'], [b, 'y', 'y']]), '=', num(c)); }
+
+  /* ---------- texto simples de uma lista de segmentos ---------- */
+  function textoDe(segs) {
+    var s = '';
+    for (var i = 0; i < segs.length; i++) {
+      var g = segs[i];
+      if (typeof g === 'string') s += g;
+      else if (g.d !== undefined) s += ' ' + g.t + (i < segs.length - 1 ? '. ' : '');
+      else s += g.t;
+    }
+    return s.replace(/\s+/g, ' ').replace(/ ([.?:])(?=\s|$)/g, '$1').trim();
+  }
+
+  /* ---------- opções ---------- */
+  function op(segs, key, extra) {
+    var o = { segs: segs, key: key, txt: textoDe(segs) };
+    if (extra) for (var k in extra) o[k] = extra[k];
+    return o;
+  }
+  function prio(o) { o.prio = true; return o; }
+  function opPol(c, v) { return op([M(pol(c[0], c[1], c[2], v))], 'p:' + c.join(','), { pol: c.slice() }); }
+  function expandir(fat) {
+    var p = [1];
+    fat.forEach(function (f) {
+      for (var e = 0; e < f[2]; e++) {
+        var q = [], i;
+        for (i = 0; i <= p.length; i++) q.push(0);
+        for (i = 0; i < p.length; i++) { q[i] += p[i] * f[1]; q[i + 1] += p[i] * f[0]; }
+        p = q;
+      }
+    });
+    while (p.length < 3) p.push(0);
+    return [p[2], p[1], p[0]];
+  }
+  // fat: [[p, q, e], ...] representa (p·v + q)^e
+  function opFat(fat, v) {
+    var tex = '', txt = '';
+    fat.forEach(function (f) {
+      var b = bin(f[0], f[1], v);
+      tex += '(' + b.tex + ')' + (f[2] === 2 ? '^2' : '');
+      txt += '(' + b.txt + ')' + (f[2] === 2 ? '²' : '');
+    });
+    return op([M(TX(tex, txt))], 'p:' + expandir(fat).join(','), { fat: fat });
+  }
+  function opConj(lista) {
+    var u = [];
+    lista.forEach(function (f) { if (!u.some(function (g) { return frIg(g, f); })) u.push(f); });
+    u.sort(frCmp);
+    var tex, txt;
+    if (!u.length) { tex = '\\{\\ \\}'; txt = '{ }'; }
+    else {
+      var it = u.map(frTex).join(', ');
+      tex = u.some(function (f) { return f.d !== 1; }) ? '\\left\\{' + it + '\\right\\}' : '\\{' + it + '\\}';
+      txt = '{' + u.map(frTxt).join(', ') + '}';
+    }
+    return op([M(TX(tex, txt))], 's:' + u.map(function (f) { return f.n + '/' + f.d; }).join(','), { conj: u });
+  }
+  // conjunto-solução de "x r k" escrito como intervalo
+  function opInt(r, k) {
+    var kt = frTex(k), kx = frTxt(k), tex, txt;
+    if (r === '<') { tex = '\\left]-\\infty, ' + kt + '\\right['; txt = ']' + MENOS + '∞, ' + kx + '['; }
+    else if (r === '<=') { tex = '\\left]-\\infty, ' + kt + '\\right]'; txt = ']' + MENOS + '∞, ' + kx + ']'; }
+    else if (r === '>') { tex = '\\left]' + kt + ', +\\infty\\right['; txt = ']' + kx + ', +∞['; }
+    else { tex = '\\left[' + kt + ', +\\infty\\right['; txt = '[' + kx + ', +∞['; }
+    return op([M(TX(tex, txt))], 'i:' + r + ':' + k.n + '/' + k.d, { int: { r: r, k: k } });
+  }
+  function parTex(x, y) { return TX('(' + x + ', ' + y + ')', '(' + nTxt(x) + ', ' + nTxt(y) + ')'); }
+  function opPar(x, y) {
+    var p = parTex(x, y);
+    return op([M(TX('(x, y) = ' + p.tex, '(x, y) = ' + p.txt))], 'P:' + x + ',' + y, { par: [x, y] });
+  }
+  function opNum(n, ptex, ptxt) {
+    var e = ptex ? TX(ptex + ' = ' + n, ptxt + ' = ' + nTxt(n)) : num(n);
+    return op([M(e)], 'n:' + n, { valor: n });
+  }
+  function chaveSist(eqs) {
+    return 'S:' + eqs.map(function (e) {
+      var g = mdc(mdc(e[0], e[1]), e[2]) || 1, s = (e[0] < 0 || (e[0] === 0 && e[1] < 0)) ? -1 : 1;
+      return e.map(function (c) { return s * c / g; }).join(',');
+    }).sort().join('|');
+  }
+  function opSist(eqs) {
+    return op([M(sist(eqLin(eqs[0][0], eqs[0][1], eqs[0][2]), eqLin(eqs[1][0], eqs[1][1], eqs[1][2])))], chaveSist(eqs), { eqs: eqs });
+  }
+
+  // escolhe 3 distratores diferentes entre si e da resposta certa, e baralha
+  function montar(certa, cands, extra) {
+    var vistos = {}, esc = [];
+    vistos[certa.key] = 1;
+    var prios = cands.filter(function (c) { return c && c.prio; });
+    var resto = baralhar(cands.filter(function (c) { return c && !c.prio; }));
+    prios.concat(resto).forEach(function (c) {
+      if (esc.length < 3 && !vistos[c.key]) { vistos[c.key] = 1; esc.push(c); }
+    });
+    for (var t = 0; esc.length < 3 && t < 400; t++) {
+      var c = extra();
+      if (c && !vistos[c.key]) { vistos[c.key] = 1; esc.push(c); }
+    }
+    if (esc.length < 3) throw new Error('Sem distratores suficientes');
+    var ops = baralhar([certa].concat(esc));
+    return { opcoes: ops, correta: ops.indexOf(certa) };
+  }
+
+  function questao(tema, nivel, sig, enunciado, m, chk) {
+    return { tema: tema, nivel: nivel, sig: sig, enunciado: enunciado, texto: textoDe(enunciado), opcoes: m.opcoes, correta: m.correta, chk: chk };
+  }
+
+  var T_CN = 'Casos notáveis', T_EQ = 'Equações do 2.º grau', T_SI = 'Sistemas de equações', T_IN = 'Inequações do 1.º grau';
+  function valFat(fat, x) { var r = 1; fat.forEach(function (f) { r *= Math.pow(f[0] * x + f[1], f[2]); }); return r; }
+  function letra() { return pick(['x', 'x', 'y', 'a']); }
+
+  /* ============ 1. Casos notáveis — Fácil ============ */
+  function cnF() {
+    var v = letra(), a = ri(2, 9), tipo = pick(['soma', 'dif', 'prod']);
+    var bp = bin(1, a, v), bm = bin(1, -a, v), alvo, fat, cor, cands;
+    if (tipo === 'soma') {
+      alvo = quad(bp); fat = [[1, a, 2]]; cor = [1, 2 * a, a * a];
+      cands = [[1, 0, a * a], [1, a, a * a], [1, 2 * a, 2 * a], [1, -2 * a, a * a]];
+    } else if (tipo === 'dif') {
+      alvo = quad(bm); fat = [[1, -a, 2]]; cor = [1, -2 * a, a * a];
+      cands = [[1, 0, -a * a], [1, -a, a * a], [1, -2 * a, -a * a], [1, 2 * a, a * a]];
+    } else {
+      alvo = rnd() < 0.5 ? cat(parent(bm), parent(bp)) : cat(parent(bp), parent(bm));
+      fat = [[1, -a, 1], [1, a, 1]]; cor = [1, 0, -a * a];
+      cands = [[1, 0, a * a], [1, -2 * a, a * a], [1, 0, -2 * a], [1, -2 * a, -a * a]];
+    }
+    var m = montar(opPol(cor, v), cands.map(function (c) { return opPol(c, v); }),
+      function () { return opPol([1, cor[1] + riNZ(-3, 3), cor[2] + riNZ(-4, 4)], v); });
+    return questao(T_CN, 'Fácil', 'cnF.' + tipo + '.' + v + a,
+      ['Qual das seguintes expressões é equivalente a ', M(alvo), '?'], m,
+      { tipo: 'pol', f: function (x) { return valFat(fat, x); } });
+  }
+
+  /* ============ 2. Casos notáveis — Médio ============ */
+  function cnM() {
+    var v = letra(), tipo = pick(['quad', 'difq', 'mult']), s = sn(), b, c, k = 1, alvo, fat, cor, cands, sig, enun;
+    if (tipo === 'quad') {
+      b = ri(2, 5); c = ri(1, 7);
+      alvo = quad(bin(b, s * c, v)); fat = [[b, s * c, 2]]; cor = [b * b, 2 * b * c * s, c * c];
+      cands = [[b * b, b * c * s, c * c], [b, 2 * b * c * s, c * c], [b * b, 0, c * c], [b * b, 0, -c * c], [b * b, 2 * b * c * s, -c * c]];
+      sig = b + ',' + s * c;
+    } else if (tipo === 'difq') {
+      b = ri(2, 6); c = ri(1, 9);
+      var p1 = parent(bin(b, -c, v)), p2 = parent(bin(b, c, v));
+      alvo = rnd() < 0.5 ? cat(p1, p2) : cat(p2, p1); fat = [[b, -c, 1], [b, c, 1]]; cor = [b * b, 0, -c * c];
+      cands = [[b, 0, -c * c], [b * b, 0, c * c], [b * b, -2 * b * c, c * c], [b * b, 0, -c], [b * b, -2 * b * c, -c * c]];
+      sig = b + ',' + c;
+    } else {
+      k = ri(2, 4); c = ri(1, 5);
+      alvo = cat(String(k), quad(bin(1, s * c, v))); fat = [[1, s * c, 2]]; cor = [k, 2 * k * c * s, k * c * c];
+      cands = [[k, 2 * k * c * s, c * c], [k * k, 2 * k * k * c * s, k * k * c * c], [k, k * c * s, k * c * c], [k, 0, k * c * c]];
+      sig = k + ',' + s * c;
+    }
+    enun = tipo === 'mult'
+      ? ['Qual das seguintes expressões é equivalente a ', M(alvo), '?']
+      : ['Desenvolvendo ', M(alvo), ', obtém-se:'];
+    var m = montar(opPol(cor, v), cands.map(function (x) { return opPol(x, v); }),
+      function () { return opPol([cor[0], cor[1] + riNZ(-4, 4), cor[2] + riNZ(-3, 3)], v); });
+    return questao(T_CN, 'Médio', 'cnM.' + tipo + '.' + v + sig, enun, m,
+      { tipo: 'pol', f: function (x) { return k * valFat(fat, x); } });
+  }
+
+  /* ============ 3. Casos notáveis — Difícil ============ */
+  function cnD() {
+    var v = letra(), tipo = pick(['fatDQ', 'fatQP', 'simpA', 'simpB']), s = sn();
+    var b, c, a, alvo, certa, cands, extra, f, sig, enun;
+    if (tipo === 'fatDQ') {
+      do { b = ri(2, 6); c = ri(1, 9); } while (mdc(b, c) !== 1);
+      alvo = pol(b * b, 0, -c * c, v);
+      certa = opFat(rnd() < 0.5 ? [[b, -c, 1], [b, c, 1]] : [[b, c, 1], [b, -c, 1]], v);
+      cands = [opFat([[b, -c, 2]], v), opFat([[b, c, 2]], v), opFat([[b * b, -c, 1], [b * b, c, 1]], v)];
+      if (c > 1) cands.push(opFat([[b, -c * c, 1], [b, c * c, 1]], v));
+      extra = function () { var d = ri(1, 3); return opFat([[b, -(c + d), 1], [b, c + d, 1]], v); };
+      f = function (x) { return b * b * x * x - c * c; };
+      enun = ['Decompondo em fatores o polinómio ', M(alvo), ', obtém-se:'];
+      sig = b + ',' + c;
+    } else if (tipo === 'fatQP') {
+      do { b = ri(1, 5); c = ri(1, 9); } while (mdc(b, c) !== 1 || (b === 1 && c === 1));
+      alvo = pol(b * b, 2 * b * c * s, c * c, v);
+      certa = opFat([[b, s * c, 2]], v);
+      cands = [opFat([[b, -s * c, 2]], v), opFat([[b, -c, 1], [b, c, 1]], v), opFat([[b, 2 * s * c, 2]], v), opFat([[b * b, s * c * c, 2]], v)];
+      extra = function () { return opFat([[b, s * (c + ri(1, 3)), 2]], v); };
+      f = function (x) { return b * b * x * x + 2 * b * c * s * x + c * c; };
+      enun = ['Decompondo em fatores o polinómio ', M(alvo), ', obtém-se:'];
+      sig = b + ',' + s * c;
+    } else if (tipo === 'simpA') {
+      a = ri(2, 9);
+      alvo = cat(quad(bin(1, s * a, v)), ' - ', quad(bin(1, -s * a, v)));
+      certa = opPol([0, 4 * a * s, 0], v);
+      cands = [opPol([0, 0, 0], v), opPol([0, 0, 2 * a * a], v), opPol([0, -4 * a * s, 0], v), opPol([0, 2 * a * s, 0], v), opPol([2, 0, 2 * a * a], v)];
+      extra = function () { return opPol([0, s * (4 * a + riNZ(-3, 3)), 0], v); };
+      f = function (x) { return Math.pow(x + s * a, 2) - Math.pow(x - s * a, 2); };
+      enun = ['Desenvolvendo e simplificando a expressão ', M(alvo), ', obtém-se:'];
+      sig = String(s * a);
+    } else {
+      a = ri(2, 9);
+      alvo = cat(quad(bin(1, s * a, v)), ' - ', parent(bin(1, s * a, v)), parent(bin(1, -s * a, v)));
+      certa = opPol([0, 2 * a * s, 2 * a * a], v);
+      cands = [opPol([0, 2 * a * s, 0], v), opPol([0, 0, 2 * a * a], v), opPol([0, -2 * a * s, 2 * a * a], v), opPol([2, 2 * a * s, 0], v), opPol([0, 2 * a * s, -2 * a * a], v)];
+      extra = function () { return opPol([0, 2 * a * s, 2 * a * a + riNZ(-4, 4)], v); };
+      f = function (x) { return Math.pow(x + s * a, 2) - (x + s * a) * (x - s * a); };
+      enun = ['Desenvolvendo e simplificando a expressão ', M(alvo), ', obtém-se:'];
+      sig = String(s * a);
+    }
+    var m = montar(certa, cands, extra);
+    return questao(T_CN, 'Difícil', 'cnD.' + tipo + '.' + v + sig, enun, m, { tipo: 'pol', f: f });
+  }
+
+  /* ============ 4. Equações do 2.º grau — Fácil ============ */
+  function eqF() {
+    var tipo = pick(['puro', 'incomp', 'prod']), eq, A, B, C, certa, cands, extra, sig, f;
+    if (tipo === 'puro') {
+      var a = ri(2, 12), k = pick([1, 1, 1, 2, 3]), forma = pick(['zero', 'igual']);
+      if (k * a * a > 150) k = 1;
+      A = k; B = 0; C = -k * a * a;
+      eq = forma === 'zero' ? rel(pol(k, 0, -k * a * a), '=', num(0)) : rel(pol(k, 0, 0), '=', num(k * a * a));
+      certa = opConj([fr(-a), fr(a)]);
+      cands = [opConj([fr(a)]), opConj([fr(-a * a), fr(a * a)]), opConj([])];
+      if (k > 1) cands.push(opConj([fr(-k * a * a), fr(k * a * a)]));
+      extra = function () { var b = a + riNZ(-2, 2); return opConj([fr(-b), fr(b)]); };
+      f = function (x) { return k * x * x - k * a * a; };
+      sig = forma + k + ',' + a;
+    } else if (tipo === 'incomp') {
+      var a2 = ri(1, 5), r = riNZ(-9, 9);
+      A = a2; B = -a2 * r; C = 0;
+      eq = rel(pol(A, B, 0), '=', num(0));
+      certa = opConj([fr(0), fr(r)]);
+      cands = [opConj([fr(r)]), opConj([fr(0), fr(-r)]), opConj([fr(-r), fr(r)])];
+      if (a2 > 1) cands.push(opConj([fr(0), fr(B)]));
+      extra = function () { return opConj([fr(0), fr(r + riNZ(-3, 3))]); };
+      f = function (x) { return a2 * x * x - a2 * r * x; };
+      sig = A + ',' + B;
+    } else {
+      var u, w;
+      do { u = riNZ(-9, 9); w = riNZ(-9, 9); } while (u === w || u === -w);
+      A = 1; B = u + w; C = u * w;
+      eq = rel(cat(parent(bin(1, u)), parent(bin(1, w))), '=', num(0));
+      certa = opConj([fr(-u), fr(-w)]);
+      cands = [opConj([fr(u), fr(w)]), opConj([fr(-u), fr(w)]), opConj([fr(u), fr(-w)])];
+      extra = function () { return opConj([fr(-u), fr(-w + riNZ(-2, 2))]); };
+      f = function (x) { return (x + u) * (x + w); };
+      sig = u + ',' + w;
+    }
+    var m = montar(certa, cands, extra);
+    return questao(T_EQ, 'Fácil', 'eqF.' + tipo + '.' + sig,
+      ['Considera a equação', D(eq), 'Qual é o conjunto-solução desta equação?'], m,
+      { tipo: 'eq', f: f, canon: [A, B, C] });
+  }
+
+  /* ============ 5. Equações do 2.º grau — Médio ============ */
+  function eqM() {
+    var tipo = pick(['completa', 'completa', 'nsol', 'delta']), A, B, C, eq, certa, cands, extra, enun, chk, sig;
+    if (tipo === 'completa') {
+      var a = pick([1, 1, 1, 2, -1, 3]), r1, r2;
+      do { r1 = riNZ(-9, 9); r2 = riNZ(-9, 9); } while (r1 === r2 || r1 === -r2 || Math.abs(a * r1 * r2) > 60);
+      A = a; B = -a * (r1 + r2); C = a * r1 * r2;
+      eq = rel(pol(A, B, C), '=', num(0));
+      certa = opConj([fr(r1), fr(r2)]);
+      cands = [prio(opConj([fr(-r1), fr(-r2)])), opConj([fr(r1), fr(-r2)]), opConj([fr(-r1), fr(r2)]), opConj([])];
+      extra = function () { return opConj([fr(r1), fr(r2 + riNZ(-2, 2))]); };
+      enun = ['Considera a equação', D(eq), 'Qual é o conjunto-solução desta equação?'];
+      chk = { tipo: 'eq', canon: [A, B, C], f: function (x) { return A * x * x + B * x + C; } };
+    } else if (tipo === 'nsol') {
+      var caso = pick(['2', '1', '0']);
+      if (caso === '1') { var p = ri(1, 4), q = riNZ(-7, 7); A = p * p; B = 2 * p * q; C = q * q; }
+      else if (caso === '0') { do { A = ri(1, 5); B = ri(-8, 8); C = ri(1, 9); } while (B * B - 4 * A * C >= 0); }
+      else { do { A = ri(1, 5) * sn(); B = riNZ(-9, 9); C = riNZ(-9, 9); } while (B * B - 4 * A * C <= 0); }
+      if (caso !== '2' && rnd() < 0.3) { A = -A; B = -B; C = -C; }
+      eq = rel(pol(A, B, C), '=', num(0));
+      var T = {
+        '2': 'A equação tem duas soluções.',
+        '1': 'A equação tem uma única solução.',
+        '0': 'A equação é impossível (não tem soluções).',
+        'inf': 'A equação tem uma infinidade de soluções.'
+      };
+      certa = op([T[caso]], 'nsol:' + caso);
+      cands = ['2', '1', '0', 'inf'].filter(function (c) { return c !== caso; }).map(function (c) { return op([T[c]], 'nsol:' + c); });
+      extra = function () { return null; };
+      enun = ['Considera a equação', D(eq), 'Sem a resolver, indica qual das afirmações seguintes é verdadeira.'];
+      chk = { tipo: 'nsol', canon: [A, B, C] };
+    } else {
+      A = ri(1, 5) * sn(); B = riNZ(-9, 9); C = riNZ(-9, 9);
+      eq = rel(pol(A, B, C), '=', num(0));
+      var dl = B * B - 4 * A * C;
+      certa = opNum(dl, '\\Delta', 'Δ');
+      cands = [prio(opNum(B * B + 4 * A * C, '\\Delta', 'Δ')), opNum(-B * B - 4 * A * C, '\\Delta', 'Δ'),
+        opNum(B * B - A * C, '\\Delta', 'Δ'), opNum(B - 4 * A * C, '\\Delta', 'Δ')];
+      extra = function () { return opNum(dl + 2 * riNZ(-6, 6), '\\Delta', 'Δ'); };
+      enun = ['Considera a equação', D(eq), 'Qual é o valor do binómio discriminante, ', M(TX('\\Delta', 'Δ')), ', desta equação?'];
+      chk = { tipo: 'delta', canon: [A, B, C] };
+    }
+    sig = 'eqM.' + tipo + '.' + A + ',' + B + ',' + C;
+    var m = montar(certa, cands, extra);
+    return questao(T_EQ, 'Médio', sig, enun, m, chk);
+  }
+
+  /* ============ 6. Equações do 2.º grau — Difícil ============ */
+  function eqD() {
+    var tipo = pick(['racional', 'arrumar', 'quadrado', 'param']), A, B, C, eq, certa, cands, extra, enun, chk, sig, f;
+    enun = null;
+    if (tipo === 'racional') {
+      var a, p, q;
+      do { a = ri(2, 5); p = riNZ(-9, 9); q = riNZ(-6, 6); A = a; B = -(a * q + p); C = p * q; }
+      while (mdc(p, a) !== 1 || B === 0 || mdc(mdc(A, B), C) !== 1 || Math.abs(C) > 40);
+      eq = rel(pol(A, B, C), '=', num(0));
+      certa = opConj([fr(q), fr(p, a)]);
+      cands = [prio(opConj([fr(-q), fr(-p, a)])), opConj([fr(q), fr(p)]), opConj([fr(-q), fr(p, a)]), opConj([fr(q), fr(-p, a)])];
+      extra = function () { return opConj([fr(q), fr(p + riNZ(-2, 2), a)]); };
+      f = function (x) { return A * x * x + B * x + C; };
+      sig = A + ',' + B + ',' + C;
+    } else if (tipo === 'arrumar') {
+      var r1, r2;
+      do { r1 = riNZ(-8, 8); r2 = riNZ(-8, 8); } while (r1 === r2 || r1 + r2 === 0);
+      var mm = -(r1 + r2), n = -r1 * r2;
+      A = 1; B = mm; C = -n;
+      eq = rel(cat('x', parent(bin(1, mm))), '=', num(n));
+      certa = opConj([fr(r1), fr(r2)]);
+      cands = [prio(opConj([fr(n), fr(n - mm)])), opConj([fr(-r1), fr(-r2)]), opConj([fr(0), fr(-mm)]), opConj([fr(r1)])];
+      extra = function () { return opConj([fr(r1), fr(r2 + riNZ(-2, 2))]); };
+      f = function (x) { return x * (x + mm) - n; };
+      sig = mm + ',' + n;
+    } else if (tipo === 'quadrado') {
+      var h, k;
+      do { h = riNZ(-6, 6); k = ri(1, 7); } while (k === Math.abs(h));
+      A = 1; B = -2 * h; C = h * h - k * k;
+      eq = rel(quad(bin(1, -h)), '=', num(k * k));
+      certa = opConj([fr(h - k), fr(h + k)]);
+      cands = [prio(opConj([fr(h + k)])), opConj([fr(-h - k), fr(-h + k)]), opConj([fr(-k), fr(k)])];
+      if (k > 1) cands.push(opConj([fr(h - k * k), fr(h + k * k)]));
+      extra = function () { return opConj([fr(h - k), fr(h + k + riNZ(-2, 2))]); };
+      f = function (x) { return (x - h) * (x - h) - k * k; };
+      sig = h + ',' + k;
+    } else {
+      var m0 = ri(3, 8) * sn(), b = 2 * m0;
+      eq = rel(expr([[1, 'x^2', 'x²'], [b, 'x', 'x'], [1, 'k', 'k']]), '=', num(0));
+      certa = opNum(m0 * m0, 'k', 'k');
+      cands = [opNum(b, 'k', 'k'), opNum(b * b, 'k', 'k'), opNum(-m0 * m0, 'k', 'k'), opNum(Math.abs(m0), 'k', 'k'), opNum(2 * m0 * m0, 'k', 'k')];
+      extra = function () { return opNum(m0 * m0 + riNZ(-5, 5), 'k', 'k'); };
+      enun = ['Considera a equação seguinte, em que ', M(TX('k')), ' é um número real.', D(eq),
+        'Qual é o valor de ', M(TX('k')), ' para o qual a equação tem uma única solução?'];
+      chk = { tipo: 'param', b: b };
+      sig = String(b);
+    }
+    if (!enun) {
+      enun = ['Considera a equação', D(eq), 'Qual é o conjunto-solução desta equação?'];
+      chk = { tipo: 'eq', canon: [A, B, C], f: f };
+    }
+    var m = montar(certa, cands, extra);
+    return questao(T_EQ, 'Difícil', 'eqD.' + tipo + '.' + sig, enun, m, chk);
+  }
+
+  /* ============ Sistemas ============ */
+  function solPar(lim) {
+    var x, y;
+    do { x = riNZ(-lim, lim + 3); y = riNZ(-lim, lim + 3); } while (x === y || x === -y);
+    return [x, y];
+  }
+  function distratoresPar(x, y) {
+    return {
+      cands: [opPar(y, x), opPar(x, -y), opPar(-x, y), opPar(-x, -y)],
+      extra: function () { return opPar(x + riNZ(-2, 2), y + riNZ(-2, 2)); }
+    };
+  }
+  function fLin(a, b, c) { return function (x, y) { return a * x + b * y - c; }; }
+
+  /* ============ 7. Sistemas de equações — Fácil ============ */
+  function siF() {
+    var s = solPar(6), x = s[0], y = s[1], tipo = pick(['somadif', 'isolado']), e1, e2, eqs, fs, sig;
+    if (tipo === 'somadif') {
+      e1 = eqLin(1, 1, x + y); e2 = eqLin(1, -1, x - y);
+      eqs = [[1, 1, x + y], [1, -1, x - y]];
+      fs = [fLin(1, 1, x + y), fLin(1, -1, x - y)];
+    } else {
+      var mm, ab;
+      do { mm = pick([2, 3, -2, -3]); ab = pick([[1, 1], [1, -1], [2, 1], [3, 1]]); } while (-mm * ab[1] - ab[0] === 0);
+      var k = y - mm * x, c = ab[0] * x + ab[1] * y;
+      e1 = TX('y = ' + bin(mm, k).tex, 'y = ' + bin(mm, k).txt);
+      e2 = eqLin(ab[0], ab[1], c);
+      eqs = [[-mm, 1, k], [ab[0], ab[1], c]];
+      fs = [function (X, Y) { return Y - (mm * X + k); }, fLin(ab[0], ab[1], c)];
+    }
+    sig = 'siF.' + tipo + '.' + JSON.stringify(eqs);
+    var dp = distratoresPar(x, y);
+    var m = montar(opPar(x, y), dp.cands, dp.extra);
+    return questao(T_SI, 'Fácil', sig, ['Considera o sistema de equações', D(sist(e1, e2)), 'Qual é a solução do sistema?'], m,
+      { tipo: 'sis', eqs: eqs, fs: fs, sol: [x, y] });
+  }
+
+  /* ============ 8. Sistemas de equações — Médio ============ */
+  function siM() {
+    var tipo = pick(['coefs', 'fracao', 'classif', 'problema']), m, sig, enun, chk;
+    if (tipo === 'coefs') {
+      var s = solPar(5), x = s[0], y = s[1], a1, b1, a2, b2;
+      do { a1 = ri(2, 5); b1 = ri(2, 5) * sn(); a2 = ri(2, 5) * sn(); b2 = ri(2, 5) * sn(); } while (a1 * b2 - a2 * b1 === 0);
+      var eqs = [[a1, b1, a1 * x + b1 * y], [a2, b2, a2 * x + b2 * y]];
+      var dp = distratoresPar(x, y);
+      m = montar(opPar(x, y), dp.cands, dp.extra);
+      enun = ['Considera o sistema de equações', D(sist(eqLin.apply(null, eqs[0]), eqLin.apply(null, eqs[1]))), 'Qual é a solução do sistema?'];
+      chk = { tipo: 'sis', eqs: eqs, fs: [fLin.apply(null, eqs[0]), fLin.apply(null, eqs[1])], sol: [x, y] };
+      sig = JSON.stringify(eqs);
+    } else if (tipo === 'fracao') {
+      var mf, nf, xf, yf, sf = sn(), t;
+      do { mf = ri(2, 5); nf = ri(2, 5); } while (mf === nf);
+      do { xf = mf * riNZ(-3, 3); yf = nf * riNZ(-3, 3); } while (xf === yf || xf === -yf);
+      do { t = pick([1, -1, 2, -2]); } while (t * nf - sf * mf === 0);
+      var cf = xf / mf + sf * yf / nf, df = xf + t * yf;
+      var e1 = TX('\\dfrac{x}{' + mf + '} ' + (sf < 0 ? '-' : '+') + ' \\dfrac{y}{' + nf + '} = ' + cf,
+        'x/' + mf + (sf < 0 ? ' ' + MENOS + ' ' : ' + ') + 'y/' + nf + ' = ' + nTxt(cf));
+      var e2 = eqLin(1, t, df);
+      var dpf = distratoresPar(xf, yf);
+      m = montar(opPar(xf, yf), dpf.cands, dpf.extra);
+      enun = ['Considera o sistema de equações', D(sist(e1, e2)), 'Qual é a solução do sistema?'];
+      chk = { tipo: 'sis', eqs: [[nf, sf * mf, cf * mf * nf], [1, t, df]],
+        fs: [function (X, Y) { return X / mf + sf * Y / nf - cf; }, fLin(1, t, df)], sol: [xf, yf] };
+      sig = mf + ',' + sf * nf + ',' + cf + ',' + t + ',' + df;
+    } else if (tipo === 'classif') {
+      var caso = pick(['PD', 'PI', 'IMP']), A1 = ri(1, 4), B1 = ri(1, 4) * sn(), C1, A2, B2, C2, kk, sx, sy;
+      if (caso === 'PD') {
+        var sp = solPar(5); sx = sp[0]; sy = sp[1];
+        C1 = A1 * sx + B1 * sy;
+        do { A2 = ri(1, 4) * sn(); B2 = ri(1, 4) * sn(); } while (A1 * B2 - A2 * B1 === 0);
+        C2 = A2 * sx + B2 * sy;
+      } else {
+        C1 = riNZ(-9, 9); kk = pick([2, 3, -2, -3]);
+        A2 = kk * A1; B2 = kk * B1; C2 = kk * C1 + (caso === 'IMP' ? riNZ(-4, 4) : 0);
+      }
+      var fPD = function (px, py) {
+        var pt = parTex(px, py);
+        return op(['O sistema é possível e determinado, e a sua solução é ', M(TX('(x, y) = ' + pt.tex, '(x, y) = ' + pt.txt)), '.'], 'PD:' + px + ',' + py);
+      };
+      var oPI = op(['O sistema é possível e indeterminado.'], 'PI'), oIMP = op(['O sistema é impossível.'], 'IMP');
+      var parE1 = function () { // um par que verifica a 1.ª equação (distrator traiçoeiro)
+        for (var i = 0; i < 60; i++) { var tx = riNZ(-6, 6); if ((C1 - A1 * tx) % B1 === 0) return [tx, (C1 - A1 * tx) / B1]; }
+        return [riNZ(-5, 5), riNZ(-5, 5)];
+      };
+      var certaC, candsC;
+      if (caso === 'PD') { certaC = fPD(sx, sy); candsC = [prio(oPI), prio(oIMP), fPD(sy, sx), fPD(-sx, -sy)]; }
+      else {
+        var q1 = parE1(), q2 = solPar(4);
+        certaC = caso === 'PI' ? oPI : oIMP;
+        candsC = [prio(caso === 'PI' ? oIMP : oPI), fPD(q1[0], q1[1]), fPD(q2[0], q2[1])];
+      }
+      m = montar(certaC, candsC, function () { var q = solPar(5); return fPD(q[0], q[1]); });
+      enun = ['Considera o sistema de equações', D(sist(eqLin(A1, B1, C1), eqLin(A2, B2, C2))), 'Qual das afirmações seguintes é verdadeira?'];
+      chk = { tipo: 'classe', eqs: [[A1, B1, C1], [A2, B2, C2]] };
+      sig = caso + JSON.stringify(chk.eqs);
+    } else {
+      var ctx = pick(['quinta', 'parque', 'bilhetes']), X0, Y0, u, w, N, R, txt;
+      do { X0 = ri(4, 20); Y0 = ri(3, 15); } while (X0 === Y0);
+      if (ctx === 'quinta') {
+        u = 2; w = 4; N = X0 + Y0; R = u * X0 + w * Y0;
+        txt = ['Numa quinta há galinhas e coelhos. Ao todo, os animais têm ' + N + ' cabeças e ' + R + ' patas. Representando por ', M(TX('x')),
+          ' o número de galinhas e por ', M(TX('y')), ' o número de coelhos, qual dos sistemas seguintes traduz esta situação?'];
+      } else if (ctx === 'parque') {
+        u = 4; w = 2; N = X0 + Y0; R = u * X0 + w * Y0;
+        txt = ['Num parque de estacionamento há apenas carros e motas: ' + N + ' veículos e ' + R + ' rodas, no total. Representando por ', M(TX('x')),
+          ' o número de carros e por ', M(TX('y')), ' o número de motas, qual dos sistemas seguintes traduz esta situação?'];
+      } else {
+        u = ri(6, 10); w = ri(2, u - 2); N = X0 + Y0; R = u * X0 + w * Y0;
+        txt = ['Para uma sessão de cinema foram vendidos ' + N + ' bilhetes: uns de adulto, a ' + u + ' euros cada, e outros de criança, a ' + w +
+          ' euros cada. No total, a venda rendeu ' + R + ' euros. Representando por ', M(TX('x')), ' o número de bilhetes de adulto e por ', M(TX('y')),
+          ' o número de bilhetes de criança, qual dos sistemas seguintes traduz esta situação?'];
+      }
+      var cert = opSist([[1, 1, N], [u, w, R]]);
+      var cs = [opSist([[1, 1, R], [u, w, N]]), opSist([[1, 1, N], [w, u, R]]), opSist([[1, -1, N], [u, w, R]]), opSist([[u, w, N], [1, 1, R]])];
+      m = montar(cert, cs, function () { return opSist([[1, 1, N], [u, w, R + riNZ(-3, 3)]]); });
+      enun = txt;
+      chk = { tipo: 'prob', sol: [X0, Y0] };
+      sig = ctx + N + ',' + R + ',' + u + ',' + w;
+    }
+    return questao(T_SI, 'Médio', 'siM.' + tipo + '.' + sig, enun, m, chk);
+  }
+
+  /* ============ Inequações ============ */
+  function distratoresInt(rf, r, k, outros) {
+    var c = [];
+    if (rf !== r) c.push(prio(opInt(r, fr(k))));   // esqueceu-se de inverter o sentido
+    c.push(opInt(TROCA[rf], fr(k)), opInt(INV[rf], fr(k)), opInt(INV[TROCA[rf]], fr(k)));
+    if (k !== 0) c.push(opInt(rf, fr(-k)));
+    (outros || []).forEach(function (kk) { if (kk !== null && kk !== k) c.push(opInt(rf, fr(kk))); });
+    return c;
+  }
+  function divExata(a, b) { return (b !== 0 && a % b === 0) ? a / b : null; }
+
+  /* ============ 9. Inequações do 1.º grau — Médio ============ */
+  function inM() {
+    var tipo = pick(['neg', 'paren', 'inteiro']), r = pick(['<', '<=', '>', '>=']), k = ri(-8, 8), ineq, rf, f, certa, cands, extra, enun, chk, sig;
+    if (tipo === 'neg' || tipo === 'inteiro') {
+      var a = ri(2, 6), c = riNZ(-9, 9), d = c - a * k;
+      ineq = rel(expr([[c, '', ''], [-a, 'x', 'x']]), r, num(d));
+      rf = INV[r];
+      f = function (x) { return cmp(c - a * x, r, d); };
+      sig = a + ',' + c + ',' + d;
+      if (tipo === 'neg') {
+        certa = opInt(rf, fr(k));
+        cands = distratoresInt(rf, r, k, [divExata(d + c, -a)]);
+      }
+    } else {
+      var a2 = ri(2, 5), b2 = ri(a2 + 1, a2 + 4), p = riNZ(-6, 6), q = (a2 - b2) * k + a2 * p;
+      ineq = rel(cat(String(a2), parent(bin(1, p))), r, expr([[b2, 'x', 'x'], [q, '', '']]));
+      rf = INV[r];
+      f = function (x) { return cmp(a2 * (x + p), r, b2 * x + q); };
+      certa = opInt(rf, fr(k));
+      cands = distratoresInt(rf, r, k, [divExata(q - p, a2 - b2)]);
+      sig = a2 + ',' + p + ',' + b2 + ',' + q;
+    }
+    if (tipo === 'inteiro') {
+      var quer = (rf === '<' || rf === '<=') ? 'max' : 'min';
+      var resp = rf === '<' ? k - 1 : rf === '>' ? k + 1 : k;
+      var alt = rf === '<' ? [k, k - 2, k + 1] : rf === '<=' ? [k - 1, k + 1, -k] : rf === '>' ? [k, k + 2, k - 1] : [k + 1, k - 1, -k];
+      certa = opNum(resp);
+      cands = alt.map(function (n) { return opNum(n); });
+      extra = function () { return opNum(resp + riNZ(-4, 4)); };
+      enun = ['Considera a inequação', D(ineq), quer === 'max' ? 'Qual é o maior número inteiro que é solução desta inequação?' : 'Qual é o menor número inteiro que é solução desta inequação?'];
+      chk = { tipo: 'inteiro', f: f, quer: quer };
+    } else {
+      extra = function () { return opInt(rf, fr(k + riNZ(-3, 3))); };
+      enun = ['Considera a inequação', D(ineq), 'Qual é o conjunto-solução desta inequação?'];
+      chk = { tipo: 'ineq', f: f };
+    }
+    var m = montar(certa, cands, extra);
+    return questao(T_IN, 'Médio', 'inM.' + tipo + '.' + r + sig, enun, m, chk);
+  }
+
+  /* ============ 10. Inequações do 1.º grau — Difícil ============ */
+  function inD() {
+    var tipo = pick(['dois', 'um']), r = pick(['<', '<=', '>', '>=']), k = ri(-6, 6), ineq, rf, f, outros, sig;
+    if (tipo === 'dois') {
+      var mm, nn, p, q, rr, L, A, t = 0;
+      for (;;) {
+        if (++t > 20000) throw new Error('inD sem parâmetros');
+        mm = ri(2, 6); nn = ri(2, 6); if (mm === nn) continue;
+        L = mmc(mm, nn); A = L / mm - L / nn;
+        p = ri(-6, 6); q = ri(-6, 6); if (p === q) continue;
+        var nr = A * k + (L / mm) * p - (L / nn) * q;
+        if (nr % L !== 0) continue;
+        rr = nr / L; if (Math.abs(rr) > 9) continue;
+        break;
+      }
+      var f1 = fracE(bin(1, p), mm), f2 = fracE(bin(1, q), nn);
+      ineq = rel(TX(f1.tex + ' - ' + f2.tex, f1.txt + ' ' + MENOS + ' ' + f2.txt), r, num(rr));
+      rf = A > 0 ? r : INV[r];
+      f = function (x) { return cmp((x + p) / mm - (x + q) / nn, r, rr); };
+      outros = [divExata(rr * L - (L / mm) * p - (L / nn) * q, A), divExata(rr - (L / mm) * p + (L / nn) * q, A)];
+      sig = mm + ',' + p + ',' + nn + ',' + q + ',' + rr;
+    } else {
+      var a, m2, p2, r2;
+      do { a = ri(1, 5); m2 = ri(2, 6); r2 = ri(-6, 6); p2 = m2 * r2 - (a - m2) * k; }
+      while (a === m2 || p2 === 0 || Math.abs(p2) > 25 || (a % m2 === 0 && p2 % m2 === 0));
+      var fe = fracE(expr([[a, 'x', 'x'], [p2, '', '']]), m2);
+      ineq = rel(fe, r, expr([[1, 'x', 'x'], [r2, '', '']]));
+      rf = (a - m2) > 0 ? r : INV[r];
+      f = function (x) { return cmp((a * x + p2) / m2, r, x + r2); };
+      outros = [divExata(r2 - p2, a - m2)];
+      sig = a + ',' + p2 + ',' + m2 + ',' + r2;
+    }
+    var m = montar(opInt(rf, fr(k)), distratoresInt(rf, r, k, outros), function () { return opInt(rf, fr(k + riNZ(-3, 3))); });
+    return questao(T_IN, 'Difícil', 'inD.' + tipo + '.' + r + sig,
+      ['Considera a inequação', D(ineq), 'Qual é o conjunto-solução desta inequação?'], m, { tipo: 'ineq', f: f });
+  }
+
+  /* ---------- quiz completo ---------- */
+  var PLANO = [cnF, cnM, cnD, eqF, eqM, eqD, siF, siM, inM, inD];
+
+  function gerarQuiz() {
+    var qs = PLANO.map(function (g, i) { var q = g(); q.n = i + 1; return q; });
+    return { versao: 1, questoes: qs, impressao: qs.map(function (q) { return q.sig; }).join('#') };
+  }
+  // o que fica guardado na folha (sem dados de verificação)
+  function paraGuardar(quiz) {
+    return {
+      versao: quiz.versao, impressao: quiz.impressao,
+      questoes: quiz.questoes.map(function (q) {
+        return { n: q.n, tema: q.tema, nivel: q.nivel, texto: q.texto, enunciado: q.enunciado, correta: q.correta,
+          opcoes: q.opcoes.map(function (o) { return { segs: o.segs, txt: o.txt }; }) };
+      })
+    };
+  }
+  // o que o aluno recebe: sem a resposta certa
+  function paraAluno(guardado) {
+    return guardado.questoes.map(function (q) {
+      return { n: q.n, tema: q.tema, enunciado: q.enunciado, opcoes: q.opcoes.map(function (o) { return o.segs; }) };
+    });
+  }
+
+  return { gerarQuiz: gerarQuiz, paraGuardar: paraGuardar, paraAluno: paraAluno, usarAleatorio: usarAleatorio, PLANO_N: PLANO.length };
+})();
+
+</script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const DURACAO = 30 * 60 * 1000;
+  const CHAVE = 'quiz-matematica-aluno-v2';
+  const LETRAS = 'ABCD';
+  let est = null, qs = null, relogio = null;
+
+  function ler() { try { return JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (e) { return null; } }
+  function gravar() { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch (e) {} }
+
+  /* ---------- matemática ---------- */
+  function mat(el, tex, txt, bloco) {
+    if (window.katex) { try { katex.render(tex, el, { displayMode: bloco, throwOnError: true }); return; } catch (e) {} }
+    el.textContent = txt;
+  }
+  function desenhar(el, segs) {
+    el.textContent = '';
+    let p = document.createElement('p');
+    el.appendChild(p);
+    segs.forEach((s) => {
+      if (typeof s === 'string') { p.appendChild(document.createTextNode(s)); return; }
+      if (s.d !== undefined) {
+        const div = document.createElement('div'); div.className = 'mat-bloco'; mat(div, s.d, s.t, true); el.appendChild(div);
+        p = document.createElement('p'); el.appendChild(p); return;
+      }
+      const sp = document.createElement('span'); mat(sp, s.m, s.t, false); p.appendChild(sp);
+    });
+    el.querySelectorAll('p').forEach((x) => { if (!x.textContent.trim()) x.remove(); });
+  }
+  function desenharLinha(el, segs) {
+    el.textContent = '';
+    segs.forEach((s) => {
+      if (typeof s === 'string') el.appendChild(document.createTextNode(s));
+      else { const sp = document.createElement('span'); mat(sp, s.m !== undefined ? s.m : s.d, s.t, false); el.appendChild(sp); }
+    });
+  }
+
+  /* ---------- ecrãs ---------- */
+  function mostrar(id) {
+    ['ecra-inicio', 'ecra-quiz', 'ecra-fim'].forEach((e) => { $(e).hidden = e !== id; });
+    document.body.classList.toggle('compacto', id !== 'ecra-inicio');
+    $('relogio').hidden = id !== 'ecra-quiz';
+    window.scrollTo(0, 0);
+  }
+
+  // o quiz não fica guardado: volta a ser gerado a partir do nome e do número do quiz (o mesmo que a professora usa)
+  function novoQuiz(p, u) {
+    return { estado: 'em curso', primeiro: p, ultimo: u, nonce: QM.novoNonce(), inicio: Date.now(), atual: 0, escolha: null, respostas: [] };
+  }
+  function carregarQuestoes() { qs = QM.quiz(est.primeiro, est.ultimo, est.nonce).questoes; }
+
+  function mostrarQuestao() {
+    const i = est.atual, q = qs[i], total = qs.length;
+    $('contador').textContent = 'Questão ' + (i + 1) + ' de ' + total;
+    $('tema').textContent = q.tema;
+    $('progresso').innerHTML = qs.map((x, j) => '<i class="' + (j < i ? 'feita' : j === i ? 'agora' : '') + '"></i>').join('');
+    desenhar($('enunciado'), q.enunciado);
+    const box = $('opcoes');
+    box.textContent = '';
+    q.opcoes.forEach((o, j) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'opcao'; b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(est.escolha === j));
+      const l = document.createElement('span'); l.className = 'letra'; l.textContent = LETRAS[j];
+      const c = document.createElement('span'); c.className = 'conteudo'; desenharLinha(c, o.segs);
+      b.append(l, c);
+      b.addEventListener('click', () => escolher(j));
+      box.appendChild(b);
+    });
+    $('btn-seguir').disabled = est.escolha === null;
+    $('btn-seguir').textContent = i === total - 1 ? 'Confirmar e terminar' : 'Confirmar e seguir';
+    mostrar('ecra-quiz');
+    $('contador').focus({ preventScroll: true });
+  }
+
+  function escolher(j) {
+    est.escolha = j;
+    $('opcoes').querySelectorAll('.opcao').forEach((b, x) => b.setAttribute('aria-checked', String(x === j)));
+    $('btn-seguir').disabled = false;
+    gravar();
+  }
+
+  function seguir() {
+    if (est.escolha === null || est.estado !== 'em curso') return;
+    est.respostas[est.atual] = est.escolha;
+    est.escolha = null;
+    est.atual++;
+    gravar();
+    if (est.atual >= qs.length) terminar(false); else mostrarQuestao();
+  }
+
+  /* ---------- tempo ---------- */
+  function atualizarRelogio() {
+    if (!est || est.estado !== 'em curso') return;
+    const resta = est.inicio + DURACAO - Date.now();
+    if (resta <= 0) { terminar(true); return; }
+    const s = Math.ceil(resta / 1000), m = Math.floor(s / 60);
+    $('relogio').textContent = 'Faltam ' + m + ':' + String(s % 60).padStart(2, '0');
+    $('relogio').classList.toggle('pouco', resta <= 5 * 60 * 1000);
+  }
+  function ligarRelogio() { clearInterval(relogio); atualizarRelogio(); relogio = setInterval(atualizarRelogio, 1000); }
+
+  /* ---------- fim ---------- */
+  function terminar(esgotado) {
+    clearInterval(relogio);
+    // o resultado não é mostrado nem guardado: só o código, que a professora lê
+    est = {
+      estado: 'terminado', primeiro: est.primeiro, ultimo: est.ultimo, esgotado: !!esgotado,
+      codigo: QM.codigo(est.primeiro, est.ultimo, est.nonce, est.respostas.map((r, i) => r === qs[i].correta))
+    };
+    qs = null;
+    gravar();
+    mostrarFim();
+  }
+  function mostrarFim() {
+    $('fim-nome').textContent = 'Quiz entregue, ' + est.primeiro + '.';
+    $('fim-tempo').hidden = !est.esgotado;
+    $('digitos').innerHTML = '<span class="grupo"><span></span><span></span><span></span><span></span></span><span class="grupo"><span></span><span></span><span></span><span></span></span>';
+    $('digitos').querySelectorAll('.grupo span').forEach((s, i) => { s.textContent = est.codigo[i]; });
+    $('digitos').setAttribute('aria-label', 'Código ' + est.codigo.split('').join(' '));
+    $('fim-quem').textContent = est.primeiro + ' ' + est.ultimo;
+    mostrar('ecra-fim');
+  }
+
+  /* ---------- janela de confirmação ---------- */
+  function perguntar(tit, txt, sim, fn) {
+    $('modal-tit').textContent = tit; $('modal-txt').textContent = txt; $('modal-sim').textContent = sim;
+    $('modal').hidden = false; $('modal-nao').focus();
+    $('modal-sim').onclick = () => { $('modal').hidden = true; fn(); };
+  }
+  $('modal-nao').addEventListener('click', () => { $('modal').hidden = true; });
+  $('modal').addEventListener('keydown', (e) => { if (e.key === 'Escape') $('modal').hidden = true; });
+
+  /* ---------- eventos ---------- */
+  $('f-nome').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const p = QM.nomeBonito($('primeiro').value), u = QM.nomeBonito($('ultimo').value);
+    if (!p || !u) {
+      $('erro-inicio').textContent = 'Escreve o teu primeiro nome e o teu último nome (só letras, sem números).';
+      $('erro-inicio').hidden = false;
+      (!p ? $('primeiro') : $('ultimo')).focus();
+      return;
+    }
+    $('erro-inicio').hidden = true;
+    perguntar('Começar agora?', 'Vais ter 30 minutos, a contar a partir de agora, e não podes voltar às questões já respondidas.', 'Começar', () => {
+      est = novoQuiz(p, u);
+      carregarQuestoes();
+      gravar();
+      ligarRelogio();
+      mostrarQuestao();
+    });
+  });
+  $('btn-seguir').addEventListener('click', seguir);
+  document.addEventListener('keydown', (e) => {
+    if ($('ecra-quiz').hidden || !$('modal').hidden || !est || est.estado !== 'em curso') return;
+    const k = e.key.toUpperCase(), j = LETRAS.indexOf(k) >= 0 ? LETRAS.indexOf(k) : '1234'.indexOf(k);
+    if (j >= 0 && j < qs[est.atual].opcoes.length) { escolher(j); e.preventDefault(); }
+  });
+  $('btn-novo').addEventListener('click', () => {
+    perguntar('Outro aluno?', 'Isto apaga o código deste ecrã. Confirma primeiro que a professora já tem o código ' + QM.formatar(est.codigo) + '.', 'Apagar e recomeçar', () => {
+      try { localStorage.removeItem(CHAVE); } catch (e) {}
+      est = null;
+      $('primeiro').value = ''; $('ultimo').value = '';
+      mostrar('ecra-inicio');
+    });
+  });
+  window.addEventListener('beforeunload', (e) => { if (est && est.estado === 'em curso') { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- arranque: retomar o que estava a meio ---------- */
+  est = ler();
+  if (est && est.estado === 'terminado') mostrarFim();
+  else if (est && est.estado === 'em curso' && Number.isInteger(est.nonce)) {
+    carregarQuestoes();
+    if (Date.now() >= est.inicio + DURACAO) terminar(true);
+    else { ligarRelogio(); mostrarQuestao(); }
+  } else { est = null; mostrar('ecra-inicio'); }
+}
+</script>
+</body>
+</html>
